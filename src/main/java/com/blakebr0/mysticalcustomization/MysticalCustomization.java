@@ -1,16 +1,19 @@
 package com.blakebr0.mysticalcustomization;
 
 import com.blakebr0.mysticalcustomization.command.ModCommands;
+import com.blakebr0.mysticalcustomization.data.CropTagsPack;
 import com.blakebr0.mysticalcustomization.loader.CropLoader;
 import com.blakebr0.mysticalcustomization.loader.CropTierLoader;
 import com.blakebr0.mysticalcustomization.loader.CropTypeLoader;
 import com.blakebr0.mysticalcustomization.util.ErrorManager;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,6 +37,13 @@ public final class MysticalCustomization {
             CropTypeLoader.onCommonSetup();
             CropLoader.onCommonSetup();
         });
+    }
+
+    @SubscribeEvent
+    public void onAddPackFinders(AddPackFindersEvent event) {
+        if (event.getPackType() == PackType.SERVER_DATA && !event.isTrusted()) {
+            event.addRepositorySource(consumer -> consumer.accept(CropTagsPack.create()));
+        }
     }
 
     public static Identifier resource(String path) {
